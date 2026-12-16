@@ -2,7 +2,7 @@ replicaCount: 3
 
 image:
   repository: aruuu01/shoppie
-  tag: "49824031396"
+  tag: "49826179907"
   pullPolicy: Always
 
 nameOverride: shoppie
