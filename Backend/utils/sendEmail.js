@@ -1,9 +1,13 @@
 const nodemailer = require('nodemailer');
 
-const sendEmail = async (to, subject, text) => {
+const sendEmail = async ({ email, subject, message }) => {
   if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
     console.warn('Email credentials are not configured; skipping email delivery');
     return false;
+  }
+
+  if (!email || !subject || !message) {
+    throw new Error('Email recipient, subject, and message are required');
   }
 
   try {
@@ -19,9 +23,9 @@ const sendEmail = async (to, subject, text) => {
     });
     const mailOptions = {
         from: process.env.EMAIL_USER,
-        to,
+        to: email,
         subject,
-        text,
+        html: message,
     };
     await transporter.sendMail(mailOptions);
     console.log('Email sent successfully'); 

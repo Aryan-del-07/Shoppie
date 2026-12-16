@@ -17,7 +17,7 @@ const orderSchema = new mongoose.Schema({
     postalCode: { type: String, required: true },
     country: { type: String, required: true }
   },
-  paymentId: { type: String },
+  paymentId: { type: String, unique: true, sparse: true },
   status: { type: String, enum: ['Pending', 'Shipped', 'Delivered'], default: 'Pending' },
 }, { timestamps: true });
 

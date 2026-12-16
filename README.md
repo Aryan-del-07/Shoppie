@@ -158,15 +158,15 @@ Shoppie/
 3. **Create `.env` file** (use `.env.example` as template):
    ```env
    PORT=5000
-   MONGODB_URI=your_mongodb_connection_string
+   MONGO_URI=your_mongodb_connection_string
    JWT_SECRET=your_jwt_secret_key
-   CLOUDINARY_NAME=your_cloudinary_name
+   CLOUDINARY_CLOUD_NAME=your_cloudinary_name
    CLOUDINARY_API_KEY=your_cloudinary_api_key
    CLOUDINARY_API_SECRET=your_cloudinary_api_secret
    RAZORPAY_KEY_ID=your_razorpay_key
    RAZORPAY_KEY_SECRET=your_razorpay_secret
    EMAIL_USER=your_email@gmail.com
-   EMAIL_PASSWORD=your_app_password
+   EMAIL_PASS=your_app_password
    ```
 
 4. **Seed the database** (optional):
@@ -233,6 +233,14 @@ npm run build
 cd ../Backend
 npm start
 ```
+
+### Docker
+```bash
+docker build -t shoppie .
+docker run -d --name shoppie --env-file Backend/.env -e NODE_ENV=production -p 5000:5000 shoppie
+```
+
+Open `http://localhost:5000`. The explicit `NODE_ENV=production` ensures a development value in `Backend/.env` does not override the production container setting.
 
 ## API Endpoints
 

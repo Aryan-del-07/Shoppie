@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { clearCart } from '../redux/cartSlice';
+import { apiRequest, authHeader } from '../lib/api';
 
 const Checkout = () => {
   const { user } = useContext(AuthContext);
@@ -18,59 +19,42 @@ const Checkout = () => {
 
   const handlePayment = async () => {
     try {
-      const orderRes = await fetch('/api/payment/order', {
+      const orderData = await apiRequest('/api/payment/order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: totalPrice })
-      });
-      const orderData = await orderRes.json();
-
-      if (!orderRes.ok) {
-        // Razorpay unconfigured exception handler
-        const fallback = window.confirm("Razorpay keys unconfigured on backend. Use Student Bypass Mode to place test order?");
-        if (fallback) {
-          return bypassPayment();
-        } else {
-          return alert("Payment failed to initialize");
+        headers: authHeader(user),
+        json: {
+          items: cartItems.map(({ productId, qty }) => ({ productId, qty }))
         }
+      });
+
+      if (!window.Razorpay) {
+        return alert('Payment checkout could not be loaded. Please try again.');
       }
 
       const options = {
-        key: 'rzp_test_dummykey123', // Student dummy fallback
+        key: orderData.keyId,
         amount: orderData.amount,
         currency: orderData.currency,
         name: 'Shoppie',
         description: 'Test Transaction',
         order_id: orderData.id,
         handler: async function (response) {
-          const verifyRes = await fetch('/api/payment/verify', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(response)
-          });
-          if (verifyRes.ok) {
-            const saveOrderRes = await fetch('/api/orders', {
+          try {
+            await apiRequest('/api/orders', {
               method: 'POST',
-              headers: { 
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${user.token}`
-              },
-              body: JSON.stringify({
-                items: cartItems,
-                totalAmount: totalPrice,
+              headers: authHeader(user),
+              json: {
+                items: cartItems.map(({ productId, qty }) => ({ productId, qty })),
                 address,
-                paymentId: response.razorpay_payment_id
-              })
+                ...response
+              }
             });
 
-            if (saveOrderRes.ok) {
-              dispatch(clearCart());
-              navigate('/ordersuccess');
-            } else {
-              alert('Order saving failed');
-            }
-          } else {
-            alert('Payment verification failed');
+            dispatch(clearCart());
+            navigate('/ordersuccess');
+          } catch (error) {
+            console.error(error);
+            alert('Payment completed, but the order could not be confirmed. Contact support with your payment ID.');
           }
         },
         prefill: {
@@ -87,26 +71,7 @@ const Checkout = () => {
       rzp1.open();
     } catch (error) {
       console.error(error);
-    }
-  };
-
-  const bypassPayment = async () => {
-    const saveOrderRes = await fetch('/api/orders', {
-      method: 'POST',
-      headers: { 
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${user.token}`
-      },
-      body: JSON.stringify({
-        items: cartItems,
-        totalAmount: totalPrice,
-        address,
-        paymentId: 'bypass_txn_' + Date.now()
-      })
-    });
-    if (saveOrderRes.ok) {
-      dispatch(clearCart());
-      navigate('/ordersuccess');
+      alert(error.message || 'Unable to start payment. Please try again.');
     }
   };
 

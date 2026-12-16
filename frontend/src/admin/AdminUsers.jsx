@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
+import { apiRequest, authHeader } from '../lib/api';
 
 const AdminUsers = () => {
   const { user } = useContext(AuthContext);
@@ -7,11 +8,12 @@ const AdminUsers = () => {
 
   useEffect(() => {
     const fetchUsers = async () => {
-      const res = await fetch('/api/auth/users', {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
-      const data = await res.json();
-      setUsers(Array.isArray(data) ? data : []);
+      try {
+        const data = await apiRequest('/api/auth/users', { headers: authHeader(user) });
+        setUsers(Array.isArray(data) ? data : []);
+      } catch (error) {
+        alert(error.message);
+      }
     };
     fetchUsers();
   }, [user]);

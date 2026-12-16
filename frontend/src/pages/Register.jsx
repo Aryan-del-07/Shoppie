@@ -1,6 +1,7 @@
 import React, { useState, useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
+import { apiRequest } from '../lib/api';
 import '../styles/auth.css';
 
 const Register = () => {
@@ -13,21 +14,15 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch('/api/auth/register', {
+      const data = await apiRequest('/api/auth/register', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password })
+        json: { name, email, password }
       });
-      const data = await res.json();
-      if (res.ok) {
-        alert('Registration Successful! Please check your email for the Welcome OTP.');
-        login(data);
-        navigate('/');
-      } else {
-        alert(data.message);
-      }
+      alert('Registration successful!');
+      login(data);
+      navigate('/');
     } catch (error) {
-      console.error(error);
+      alert(error.message);
     }
   };
 

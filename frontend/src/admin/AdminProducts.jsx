@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
+import { apiRequest, authHeader } from '../lib/api';
 
 const AdminProducts = () => {
   const { user } = useContext(AuthContext);
@@ -8,21 +9,26 @@ const AdminProducts = () => {
 
   useEffect(() => {
     const fetchProducts = async () => {
-      const res = await fetch('/api/products');
-      const data = await res.json();
-      setProducts(Array.isArray(data) ? data : []);
+      try {
+        const data = await apiRequest('/api/products');
+        setProducts(Array.isArray(data) ? data : []);
+      } catch (error) {
+        alert(error.message);
+      }
     };
     fetchProducts();
   }, []);
 
   const handleDelete = async (id) => {
     if (window.confirm('Are you strictly sure you want to delete this?')) {
-      const res = await fetch(`/api/products/${id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
-      if (res.ok) {
-        setProducts(products.filter(p => p._id !== id));
+      try {
+        await apiRequest(`/api/products/${id}`, {
+          method: 'DELETE',
+          headers: authHeader(user)
+        });
+        setProducts((currentProducts) => currentProducts.filter((product) => product._id !== id));
+      } catch (error) {
+        alert(error.message);
       }
     }
   };

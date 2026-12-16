@@ -1,11 +1,13 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { apiRequest, authHeader } from '../lib/api';
 
 const AdminDashboard = () => {
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
   const [stats, setStats] = useState(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!user || user.role !== 'admin') {
@@ -15,19 +17,11 @@ const AdminDashboard = () => {
 
     const fetchStats = async () => {
       try {
-        const res = await fetch('/api/analytics', {
-          headers: { Authorization: `Bearer ${user.token}` }
-        });
-        const data = await res.json();
-        if (res.ok) {
-          setStats(data);
-        } else {
-          if (res.status === 401) {
-            navigate('/login');
-          }
-          setStats({ totalOrders: 0, totalProducts: 0, totalUsers: 0, totalRevenue: 0 });
-        }
+        const data = await apiRequest('/api/analytics', { headers: authHeader(user) });
+        setStats(data);
       } catch (error) {
+        if (error.status === 401) navigate('/login');
+        setError(error.message);
         console.error(error);
       }
     };
@@ -61,7 +55,9 @@ const AdminDashboard = () => {
       </div>
       <p style={{ color: '#a1a1aa', marginBottom: '30px', fontSize: '1.1rem' }}>Welcome back, <span style={{color: '#fff'}}>{user?.name}</span></p>
       
-      {stats ? (
+      {error ? (
+        <p role="alert">{error}</p>
+      ) : stats ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px' }}>
           <div style={cardStyle}>
             <h4 style={{ color: '#a1a1aa', fontSize: '1rem' }}>Total Orders</h4>

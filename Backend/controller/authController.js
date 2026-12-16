@@ -19,20 +19,14 @@ const registerUser = async (req, res) => {
 
     const user = await User.create({ name, email, password: hashedPassword });
     if (user) {
-      
-      // Generate a mock OTP
-      const otp = Math.floor(100000 + Math.random() * 900000);
-      
-      // Send Welcome / OTP Email
       const message = `
         <h2>Welcome to Shoppie, ${name}!</h2>
         <p>Thank you for registering on our platform.</p>
-        <p>Your one-time verification/discount OTP is: <strong>${otp}</strong></p>
       `;
 
       await sendEmail({
         email: user.email,
-        subject: 'Welcome to Shoppie - Your OTP',
+        subject: 'Welcome to Shoppie',
         message
       });
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
-import { removeFromCart, addToCart } from '../redux/cartSlice';
+import { removeFromCart, updateQuantity } from '../redux/cartSlice';
 import '../styles/cart.css';
 
 const Cart = () => {
@@ -15,7 +15,7 @@ const Cart = () => {
 
   const handleUpdateQty = (item, qty) => {
     if (qty > 0) {
-      dispatch(addToCart({ ...item, qty }));
+      dispatch(updateQuantity({ id: item.productId, qty }));
     }
   };
 

@@ -1,6 +1,7 @@
 import React, { useState, useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
+import { apiRequest } from '../lib/api';
 import '../styles/auth.css';
 
 const Login = () => {
@@ -12,20 +13,14 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch('/api/auth/login', {
+      const data = await apiRequest('/api/auth/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        json: { email, password }
       });
-      const data = await res.json();
-      if (res.ok) {
-        login(data);
-        navigate('/');
-      } else {
-        alert(data.message);
-      }
+      login(data);
+      navigate('/');
     } catch (error) {
-      console.error(error);
+      alert(error.message);
     }
   };
 

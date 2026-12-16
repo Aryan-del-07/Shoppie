@@ -9,7 +9,7 @@ const Order = require('./model/Order');
 const demoUsers = [
   {
     name: 'Demo Admin',
-    email: 'admin@shoppie.gmail',
+    email: 'admin@shoppie.test',
     password: 'Admin@12345',
     role: 'admin',
     verified: true,
@@ -47,6 +47,30 @@ const demoProducts = [
     category: 'Accessories',
     stock: 30,
     imageUrl: 'https://placehold.co/600x600/png?text=Backpack',
+  },
+  {
+    name: 'Ceramic Coffee Mug',
+    description: 'A durable ceramic mug for your favorite hot drinks.',
+    price: 12.99,
+    category: 'Home',
+    stock: 40,
+    imageUrl: 'https://placehold.co/600x600/png?text=Coffee+Mug',
+  },
+  {
+    name: 'Smart Fitness Watch',
+    description: 'A lightweight watch for tracking daily activity and workouts.',
+    price: 129.99,
+    category: 'Electronics',
+    stock: 15,
+    imageUrl: 'https://placehold.co/600x600/png?text=Fitness+Watch',
+  },
+  {
+    name: 'Leather Card Holder',
+    description: 'A slim card holder with space for everyday essentials.',
+    price: 19.99,
+    category: 'Accessories',
+    stock: 35,
+    imageUrl: 'https://placehold.co/600x600/png?text=Card+Holder',
   },
 ];
 

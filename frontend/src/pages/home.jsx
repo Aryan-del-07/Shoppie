@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ProductCard from '../components/ProductCard';
+import { apiRequest } from '../lib/api';
 
 const Home = () => {
   const [products, setProducts] = useState([]);
@@ -8,9 +9,8 @@ const Home = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch('/api/products');
-        const data = await res.json();
-        setProducts(data.slice(0, 4)); // Featured products
+        const data = await apiRequest('/api/products');
+        setProducts(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error(error);
       } finally {

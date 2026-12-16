@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../redux/cartSlice';
+import { apiRequest } from '../lib/api';
 import '../styles/product.css';
 
 const ProductDetail = () => {
@@ -13,11 +14,11 @@ const ProductDetail = () => {
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        const res = await fetch(`/api/products/${id}`);
-        const data = await res.json();
+        const data = await apiRequest(`/api/products/${id}`);
         setProduct(data);
       } catch (error) {
         console.error(error);
+        setProduct(null);
       } finally {
         setLoading(false);
       }

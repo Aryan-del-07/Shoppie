@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useParams, useNavigate } from 'react-router-dom';
+import { apiRequest, authHeader } from '../lib/api';
 
 const EditProduct = () => {
   const { id } = useParams();
@@ -13,9 +14,12 @@ const EditProduct = () => {
 
   useEffect(() => {
     const fetchProduct = async () => {
-      const res = await fetch(`/api/products/${id}`);
-      const data = await res.json();
-      setFormData({ name: data.name, description: data.description, price: data.price, category: data.category, stock: data.stock });
+      try {
+        const data = await apiRequest(`/api/products/${id}`);
+        setFormData({ name: data.name, description: data.description, price: data.price, category: data.category, stock: data.stock });
+      } catch (error) {
+        alert(error.message);
+      }
     };
     fetchProduct();
   }, [id]);
@@ -31,15 +35,18 @@ const EditProduct = () => {
     data.append('stock', formData.stock);
     if (image) data.append('image', image);
 
-    const res = await fetch(`/api/products/${id}`, {
-      method: 'PUT',
-      headers: { Authorization: `Bearer ${user.token}` },
-      body: data
-    });
-    setLoading(false);
-    if (res.ok) {
+    try {
+      await apiRequest(`/api/products/${id}`, {
+        method: 'PUT',
+        headers: authHeader(user),
+        body: data
+      });
       alert('Product updated successfully!');
       navigate('/admin/products');
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setLoading(false);
     }
   };
 

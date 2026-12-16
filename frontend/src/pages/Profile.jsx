@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
+import { apiRequest, authHeader } from '../lib/api';
 import { useNavigate, Link } from 'react-router-dom';
 
 const Profile = () => {
@@ -15,28 +16,23 @@ const Profile = () => {
     }
     const fetchMyOrders = async () => {
       try {
-        const res = await fetch('/api/orders/myorders', {
-          headers: { Authorization: `Bearer ${user.token}` }
+        const data = await apiRequest('/api/orders/myorders', {
+          headers: authHeader(user)
         });
-        const data = await res.json();
-        if (res.ok) {
-          setOrders(Array.isArray(data) ? data : []);
-        } else {
-          // Token obsolete or 401: clear and bounce
-          if (res.status === 401) {
-             logout();
-             navigate('/login');
-          }
-          setOrders([]);
-        }
+        setOrders(Array.isArray(data) ? data : []);
       } catch (error) {
+        if (error.status === 401) {
+          logout();
+          navigate('/login');
+          return;
+        }
         console.error(error);
       } finally {
         setLoading(false);
       }
     };
     fetchMyOrders();
-  }, [user, navigate]);
+  }, [user, navigate, logout]);
 
   const handleLogout = () => {
     logout();

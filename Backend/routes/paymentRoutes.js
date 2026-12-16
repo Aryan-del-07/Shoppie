@@ -1,9 +1,10 @@
 const express = require('express');
 const { createOrder, verifyPayment } = require('../controller/paymentController');
+const { protect } = require('../middleware/authmiddleware');
 
 const router = express.Router();
 
-router.post('/order', createOrder);
-router.post('/verify', verifyPayment);
+router.post('/order', protect, createOrder);
+router.post('/verify', protect, verifyPayment);
 
 module.exports = router;

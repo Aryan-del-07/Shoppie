@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shoppie
+  labels:
+    app: shoppie
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: shoppie
+  template:
+    metadata:
+      labels:
+        app: shoppie
+    spec:
+      containers:
+        - name: shoppie
+          image: aruuu01/shoppie:v1
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 5000
+              protocol: TCP
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: PORT
+              value: "5000"
+            - name: MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: shoppie-secrets
+                  key: MONGO_URI
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: shoppie-secrets
+                  key: JWT_SECRET
+            - name: CLOUDINARY_CLOUD_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: shoppie-secrets
+                  key: CLOUDINARY_CLOUD_NAME
+                  optional: true
+            - name: CLOUDINARY_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: shoppie-secrets
+                  key: CLOUDINARY_API_KEY
+                  optional: true
+            - name: CLOUDINARY_API_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: shoppie-secrets
+                  key: CLOUDINARY_API_SECRET
+                  optional: true
+            - name: RAZORPAY_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: shoppie-secrets
+                  key: RAZORPAY_KEY_ID
+                  optional: true
+            - name: RAZORPAY_KEY_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: shoppie-secrets
+                  key: RAZORPAY_KEY_SECRET
+                  optional: true
+            - name: EMAIL_USER
+              valueFrom:
+                secretKeyRef:
+                  name: shoppie-secrets
+                  key: EMAIL_USER
+                  optional: true
+            - name: EMAIL_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: shoppie-secrets
+                  key: EMAIL_PASS
+                  optional: true
+          startupProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2

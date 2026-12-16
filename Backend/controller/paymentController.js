@@ -1,42 +1,52 @@
 const Razorpay = require('razorpay');
-const crypto = require('crypto');
+const priceOrderItems = require('../utils/priceOrderItems');
+const verifyRazorpayPayment = require('../utils/verifyRazorpayPayment');
 
 const createOrder = async (req, res) => {
   try {
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!keyId || !keySecret) {
+      return res.status(503).json({ message: 'Payment is not configured' });
+    }
+
+    const { amountInPaise } = await priceOrderItems(req.body.items);
+
     const instance = new Razorpay({
-      key_id: process.env.RAZORPAY_KEY_ID,
-      key_secret: process.env.RAZORPAY_KEY_SECRET,
+      key_id: keyId,
+      key_secret: keySecret,
     });
     
-    // Razorpay accepts amount in paise
     const options = {
-      amount: req.body.amount * 100,
+      amount: amountInPaise,
       currency: "INR",
+      notes: { userId: String(req.user._id) },
     };
     
     const order = await instance.orders.create(options);
-    if (!order) return res.status(500).send("Some error occured");
-    res.json(order);
+    res.status(201).json({ ...order, keyId });
   } catch (error) {
-    res.status(500).send(error);
+    res.status(error.status || 500).json({ message: error.message });
   }
 };
 
 const verifyPayment = async (req, res) => {
   try {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
-    const sign = razorpay_order_id + "|" + razorpay_payment_id;
-    const expectedSign = crypto.createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-      .update(sign.toString())
-      .digest("hex");
+    const result = await verifyRazorpayPayment({
+      orderId: razorpay_order_id,
+      paymentId: razorpay_payment_id,
+      signature: razorpay_signature,
+      userId: req.user._id,
+    });
 
-    if (razorpay_signature === expectedSign) {
-      return res.status(200).json({ message: "Payment verified successfully" });
-    } else {
-      return res.status(400).json({ message: "Invalid signature sent!" });
+    if (result.valid) {
+      return res.json({ message: 'Payment verified successfully' });
     }
+
+    return res.status(400).json({ message: 'Payment could not be verified' });
   } catch (error) {
-    res.status(500).send(error);
+    res.status(error.status || 500).json({ message: error.message });
   }
 };
 

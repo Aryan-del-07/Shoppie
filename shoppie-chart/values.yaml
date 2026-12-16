@@ -1,0 +1,52 @@
+replicaCount: 3
+
+image:
+  repository: aruuu01/shoppie
+  tag: "latest"
+  pullPolicy: Always
+
+nameOverride: shoppie
+fullnameOverride: ""
+
+secretName: shoppie-secrets
+secretEnv:
+  - name: MONGO_URI
+    key: MONGO_URI
+  - name: JWT_SECRET
+    key: JWT_SECRET
+  - name: CLOUDINARY_CLOUD_NAME
+    key: CLOUDINARY_CLOUD_NAME
+    optional: true
+  - name: CLOUDINARY_API_KEY
+    key: CLOUDINARY_API_KEY
+    optional: true
+  - name: CLOUDINARY_API_SECRET
+    key: CLOUDINARY_API_SECRET
+    optional: true
+  - name: RAZORPAY_KEY_ID
+    key: RAZORPAY_KEY_ID
+    optional: true
+  - name: RAZORPAY_KEY_SECRET
+    key: RAZORPAY_KEY_SECRET
+    optional: true
+  - name: EMAIL_USER
+    key: EMAIL_USER
+    optional: true
+  - name: EMAIL_PASS
+    key: EMAIL_PASS
+    optional: true
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+  hosts:
+    - host: ""
+      paths:
+        - path: /
+          pathType: Prefix
