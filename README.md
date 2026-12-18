@@ -913,10 +913,3 @@ Interested in Cloud Engineering, DevOps, Kubernetes, and Software Engineering.
 
 - GitHub: [Aryan-del-07](https://github.com/Aryan-del-07)
 - LinkedIn: [Aryan Sahoo](https://linkedin.com/in/aryan-sahoo)
-
-├── Backend/                   # Express API
-├── frontend/                  # React application
-├── Dockerfile                 # Multi-stage production image
-├── K8n/manifests/             # Kubernetes Deployment, Service, and Ingress
-└── shoppie-chart/             # Helm chart
-```
