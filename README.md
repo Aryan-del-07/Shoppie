@@ -48,7 +48,7 @@ helm upgrade --install shoppie ./shoppie-chart
 
 ### Argo CD
 
-Argo CD is not configured in this repository: there is no Argo CD `Application` or other Argo CD deployment manifest. The Helm chart can be used as the source for an Argo CD application, but creating that application and configuring cluster access and sync behavior are separate deployment steps. The GitHub Actions workflow currently updates the chart values; it does not trigger Argo CD or perform a cluster deployment.
+Argo CD is configured to deploy Shoppie from the Helm chart in this repository. The Argo CD application and cluster sync configuration are managed outside this repository and are not included here. On pushes to `main`, GitHub Actions updates and pushes the chart image values; Argo CD reconciles the chart according to its configured sync policy. GitHub Actions does not deploy directly to the Kubernetes cluster.
 
 ## Application overview
 
